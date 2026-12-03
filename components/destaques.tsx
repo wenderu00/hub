@@ -6,14 +6,15 @@ import type { Pagina } from "@/lib/site";
 
 type ProjetoEmDestaque = Pagina & { papel: string };
 
-// Os projetos centrais (lista fixa em lib/site.ts): maiores, no amarelo do @mw/ui e sempre no topo.
+// Os projetos centrais (lista fixa em lib/site.ts): mesmo visual neutro dos outros cards, mas
+// maiores, com tipografia maior e sempre no topo.
 export function Destaques({ projetos }: { projetos: ProjetoEmDestaque[] }) {
   if (projetos.length === 0) return null;
   return (
     <ul className="grid gap-6 md:grid-cols-2">
       {projetos.map((p) => (
         <li key={p.slug} className="flex">
-          <Card interactive className="w-full gap-8 border-accent-line bg-accent-soft p-8">
+          <Card interactive className="w-full gap-8 p-8">
             <CardHeader className="gap-3">
               <Kicker>{`// ${p.papel}`}</Kicker>
               <CardTitle as="h3" className="text-display-md">
@@ -30,7 +31,7 @@ export function Destaques({ projetos }: { projetos: ProjetoEmDestaque[] }) {
                 ))}
               </CardContent>
             )}
-            <CardFooter className="mt-auto flex items-center justify-between font-mono text-mono-xs text-accent-text">
+            <CardFooter className="mt-auto flex items-center justify-between font-mono text-mono-xs text-ink-muted">
               <span>/{p.slug}/</span>
               <ArrowUpRight aria-hidden className="size-5" />
             </CardFooter>
