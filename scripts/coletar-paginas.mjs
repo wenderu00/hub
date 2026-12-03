@@ -14,9 +14,13 @@ const destino = new URL("../data/paginas.json", import.meta.url);
 const exemplo = new URL("../data/paginas.exemplo.json", import.meta.url);
 const publico = new URL("../public/paginas.json", import.meta.url);
 
+function slugDe(repo, dados) {
+  return typeof dados.slug === "string" && dados.slug ? dados.slug : repo.name;
+}
+
 function urlDe(repo, dados) {
   if (typeof dados.url === "string" && dados.url) return dados.url;
-  const slug = typeof dados.slug === "string" && dados.slug ? dados.slug : repo.name;
+  const slug = slugDe(repo, dados);
   if (modeloUrl) return modeloUrl.replaceAll("{slug}", slug);
   return repo.homepage || `https://${owner}.github.io/${repo.name}/`;
 }
@@ -50,6 +54,25 @@ async function ficha(repo) {
   }
 }
 
+// Lê um arquivo da branch padrão do repo; null se não existir ou não for JSON válido.
+async function arquivoJson(repo, caminho) {
+  const url = `https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/${caminho}`;
+  const resposta = await fetch(url, { headers: { "user-agent": headers["user-agent"] } });
+  if (!resposta.ok) return null;
+  try {
+    return await resposta.json();
+  } catch {
+    return null;
+  }
+}
+
+// O projeto usa o @mw/ui quando o components.json aponta para um registry do mwds.
+async function usaMwds(repo) {
+  const config = await arquivoJson(repo, "components.json");
+  const registries = config && typeof config.registries === "object" ? Object.values(config.registries ?? {}) : [];
+  return registries.some((r) => JSON.stringify(r).includes("mwds"));
+}
+
 async function coletar() {
   const busca = await json(`https://api.github.com/search/repositories?q=${encodeURIComponent(`user:${owner} topic:${topic} archived:false`)}&per_page=100`);
   const paginas = [];
@@ -58,11 +81,15 @@ async function coletar() {
     if (!dados || dados.status !== "no-ar") continue;
     paginas.push({
       repo: repo.name,
+      slug: slugDe(repo, dados),
       nome: String(dados.nome ?? repo.name),
       descricao: String(dados.descricao ?? repo.description ?? ""),
       tags: Array.isArray(dados.tags) ? dados.tags.slice(0, 5).map(String) : [],
       url: urlDe(repo, dados),
       atualizadaEm: repo.pushed_at,
+      usaMwds: await usaMwds(repo),
+      // Slugs de outros projetos com que este se relaciona (arestas manuais do grafo).
+      relaciona: Array.isArray(dados.relaciona) ? dados.relaciona.slice(0, 10).map(String) : [],
     });
   }
   paginas.sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm));
