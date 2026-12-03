@@ -54,29 +54,12 @@ Configure em **Settings > Secrets and variables > Actions**:
 | Variable | `URL_PORTFOLIO`, `URL_MWDS` | links fixos do rodapé (opcionais) |
 | Secret | `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` | se existirem, o workflow entra por SSH e atualiza o container sozinho |
 
-Na VPS, o serviço no `~/sites/docker-compose.yml`:
+O compose, o Caddyfile e as rotas da VPS ficam no repo [`vps`](https://github.com/wenderu00/vps), clonado em `~/vps` no servidor. O hub é o serviço `hub` de lá e responde na raiz. O deploy deste workflow só faz `docker compose pull hub && up -d hub` nessa pasta.
 
-```yaml
-  hub:
-    image: ghcr.io/wenderu00/hub:latest
-    restart: unless-stopped
-    networks: [web]
-```
+O valor do `HUB_URL_PADRAO` acompanha a fase da VPS:
 
-E no `Caddyfile`, o hub responde na raiz (o `handle` sem caminho fica por último):
-
-```
-:80 {
-    handle_path /portfolio/* {
-        reverse_proxy portfolio:80
-    }
-    handle {
-        reverse_proxy hub:80
-    }
-}
-```
-
-Lembre: com caminhos, cada projeto precisa ser construído com o `basePath` do próprio caminho (`NEXT_PUBLIC_BASE_PATH=/portfolio`). Com subdomínios, não.
+- só IP: `http://IP/{slug}/` (cada projeto construído com `NEXT_PUBLIC_BASE_PATH=/<slug>`);
+- com domínio: `https://{slug}.seudominio.com/` (projetos sem `basePath`).
 
 ## Quando o hub atualiza
 
