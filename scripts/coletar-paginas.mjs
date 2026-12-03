@@ -1,11 +1,30 @@
 // Monta data/paginas.json com as páginas do hub: repos do dono com a topic mwds-hub
 // e hub.json com status "no-ar". Roda antes de todo build (prebuild).
-import { existsSync, copyFileSync, writeFileSync } from "node:fs";
+// Também publica a mesma lista em public/paginas.json, para os outros projetos montarem
+// a navegação entre si sem guardar URL nenhuma no próprio código.
+import { existsSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const owner = process.env.HUB_OWNER ?? "wenderu00";
 const topic = process.env.HUB_TOPIC ?? "mwds-hub";
+// Modelo do link de cada projeto; {slug} vira o slug do hub.json (ou o nome do repo).
+// Exemplos: "http://203.0.113.10/{slug}/" (caminhos na VPS) ou "https://{slug}.seudominio.com/".
+// Vazio: usa o Website do repo ou, sem ele, o endereço do GitHub Pages.
+const modeloUrl = process.env.HUB_URL_PADRAO?.trim() ?? "";
 const destino = new URL("../data/paginas.json", import.meta.url);
 const exemplo = new URL("../data/paginas.exemplo.json", import.meta.url);
+const publico = new URL("../public/paginas.json", import.meta.url);
+
+function urlDe(repo, dados) {
+  if (typeof dados.url === "string" && dados.url) return dados.url;
+  const slug = typeof dados.slug === "string" && dados.slug ? dados.slug : repo.name;
+  if (modeloUrl) return modeloUrl.replaceAll("{slug}", slug);
+  return repo.homepage || `https://${owner}.github.io/${repo.name}/`;
+}
+
+function publicar(texto) {
+  mkdirSync(new URL("../public/", import.meta.url), { recursive: true });
+  writeFileSync(publico, texto);
+}
 
 const headers = { accept: "application/vnd.github+json", "user-agent": `${owner}-hub` };
 if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -42,8 +61,7 @@ async function coletar() {
       nome: String(dados.nome ?? repo.name),
       descricao: String(dados.descricao ?? repo.description ?? ""),
       tags: Array.isArray(dados.tags) ? dados.tags.slice(0, 5).map(String) : [],
-      // O homepage do repo vence quando existe, para cobrir domínio próprio em subdomínio.
-      url: repo.homepage || `https://${owner}.github.io/${repo.name}/`,
+      url: urlDe(repo, dados),
       atualizadaEm: repo.pushed_at,
     });
   }
@@ -53,8 +71,10 @@ async function coletar() {
 
 try {
   const paginas = await coletar();
-  writeFileSync(destino, `${JSON.stringify(paginas, null, 2)}\n`);
-  console.log(`✓ ${paginas.length} página(s) no hub`);
+  const texto = `${JSON.stringify(paginas, null, 2)}\n`;
+  writeFileSync(destino, texto);
+  publicar(texto);
+  console.log(`✓ ${paginas.length} página(s) no hub${modeloUrl ? `, links em ${modeloUrl}` : ""}`);
 } catch (erro) {
   // No CI a falha precisa aparecer; localmente, sem rede, o build segue com o que houver.
   if (process.env.CI) throw erro;
@@ -65,4 +85,5 @@ try {
   } else {
     console.warn("  Mantendo o data/paginas.json atual.");
   }
+  publicar(readFileSync(destino, "utf8"));
 }
