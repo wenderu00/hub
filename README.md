@@ -1,6 +1,6 @@
 # hub
 
-Porta de entrada de todos os projetos: fica na raiz da VPS e lista cada projeto com o link certo. Também é publicado em `https://wenderu00.github.io/hub/`. Feito com o [@mw/ui](https://wenderu00.github.io/mwds/) v0.22.1, como os projetos.
+Porta de entrada de todos os projetos: fica em https://hub.marciowendell.com.br e lista cada projeto com o link certo. Feito com o [@mw/ui](https://mwds.marciowendell.com.br/) v0.22.1, como os projetos.
 
 ## Como uma página entra no hub
 
@@ -23,23 +23,21 @@ O hub não guarda lista nenhuma. A cada build, `scripts/coletar-paginas.mjs`:
 }
 ```
 
-`slug` (opcional) é o nome do projeto no endereço; sem ele, vale o nome do repo. Use quando o nome do repo não serve de caminho, como no portfólio (`wenderu00.github.io`). `url` (opcional) força um link exato e passa por cima de tudo.
+`slug` (opcional) é o nome do projeto no endereço; sem ele, vale o nome do repo. Use quando o nome do repo não serve de subdomínio. `url` (opcional) força um link exato e passa por cima de tudo, como no portfólio, que fica na raiz (`https://marciowendell.com.br/`).
 
 ### De onde sai o link de cada card
 
 1. `url` do `hub.json`, se existir;
-2. o modelo `HUB_URL_PADRAO`, com `{slug}` trocado pelo slug: `http://IP/{slug}/` para caminhos na VPS, `https://{slug}.seudominio.com/` para subdomínios;
-3. sem modelo, o **Website** do repo;
-4. sem Website, `https://wenderu00.github.io/<repo>/`.
+2. o modelo `HUB_URL_PADRAO`, com `{slug}` trocado pelo slug. Sem a variável, vale `https://{slug}.marciowendell.com.br/`.
 
-Trocar de IP para domínio é mudar só a variável `HUB_URL_PADRAO`.
+Cada subdomínio precisa de um CNAME no Registro.br e de um bloco no Caddyfile do repo [`vps`](https://github.com/wenderu00/vps).
 
 ## Links entre os projetos
 
 O build publica a lista em `/paginas.json` (mesmo formato de `data/paginas.json`, com CORS liberado). Qualquer projeto pode ler esse arquivo para montar menu ou rodapé com links para os outros, sem guardar URL nenhuma no próprio código:
 
 ```ts
-const projetos = await fetch("https://SEU-HUB/paginas.json").then((r) => r.json());
+const projetos = await fetch("https://hub.marciowendell.com.br/paginas.json").then((r) => r.json());
 ```
 
 ## Rodar na VPS
@@ -50,20 +48,15 @@ Configure em **Settings > Secrets and variables > Actions**:
 
 | Tipo | Nome | Para quê |
 |---|---|---|
-| Variable | `HUB_URL_PADRAO` | modelo dos links (ver acima) |
+| Variable | `HUB_URL_PADRAO` | modelo dos links (opcional, ver acima) |
 | Variable | `URL_PORTFOLIO`, `URL_MWDS` | links fixos do rodapé (opcionais) |
 | Secret | `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` | se existirem, o workflow entra por SSH e atualiza o container sozinho |
 
-O compose, o Caddyfile e as rotas da VPS ficam no repo [`vps`](https://github.com/wenderu00/vps), clonado em `~/vps` no servidor. O hub é o serviço `hub` de lá e responde na raiz. O deploy deste workflow só faz `docker compose pull hub && up -d hub` nessa pasta.
-
-O valor do `HUB_URL_PADRAO` acompanha a fase da VPS:
-
-- só IP: `http://IP/{slug}/` (cada projeto construído com `NEXT_PUBLIC_BASE_PATH=/<slug>`);
-- com domínio: `https://{slug}.seudominio.com/` (projetos sem `basePath`).
+O compose, o Caddyfile e as rotas da VPS ficam no repo [`vps`](https://github.com/wenderu00/vps), clonado em `~/vps` no servidor. O hub é o serviço `hub` de lá e responde em `hub.marciowendell.com.br`. O deploy deste workflow só faz `docker compose pull hub && up -d hub` nessa pasta.
 
 ## Quando o hub atualiza
 
-O workflow `Publicar no GitHub Pages` roda:
+O workflow `Publicar imagem para a VPS` roda:
 
 - em todo push na `main`;
 - todo dia às 06:17 (horário de Brasília), para pegar páginas novas ou alteradas;
@@ -73,8 +66,7 @@ O workflow `Publicar no GitHub Pages` roda:
 ## Configurar
 
 1. Crie o repo `hub` e suba este código.
-2. Em **Settings > Pages**, escolha **Source: GitHub Actions**.
-3. Pronto. O `GITHUB_TOKEN` padrão do Actions basta para a busca.
+2. Configure as variáveis e os secrets da seção "Rodar na VPS". O `GITHUB_TOKEN` padrão do Actions basta para a busca.
 
 ## Desenvolver
 

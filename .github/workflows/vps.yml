@@ -1,10 +1,10 @@
 name: Publicar imagem para a VPS
 
-# Gera ghcr.io/<usuario>/hub:latest para rodar na raiz da VPS. Roda nos mesmos momentos que o
-# workflow do Pages, para pegar projetos novos. Se os secrets da VPS existirem, já atualiza lá.
+# Gera ghcr.io/<usuario>/hub:latest para https://hub.marciowendell.com.br. Roda em todo push, todo dia
+# e por repository_dispatch, para pegar projetos novos. Se os secrets da VPS existirem, já atualiza lá.
 #
 # Variáveis do repo (Settings > Secrets and variables > Actions > Variables):
-#   HUB_URL_PADRAO     modelo do link de cada projeto, ex.: http://IP/{slug}/ ou https://{slug}.seudominio.com/
+#   HUB_URL_PADRAO     modelo do link de cada projeto (padrão: https://{slug}.marciowendell.com.br/)
 #   URL_PORTFOLIO      link do portfólio no rodapé (opcional)
 #   URL_MWDS           link do @mw/ui no rodapé (opcional)
 # Secrets (opcionais, para o deploy automático):

@@ -7,9 +7,8 @@ import { existsSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from
 const owner = process.env.HUB_OWNER ?? "wenderu00";
 const topic = process.env.HUB_TOPIC ?? "mwds-hub";
 // Modelo do link de cada projeto; {slug} vira o slug do hub.json (ou o nome do repo).
-// Exemplos: "http://203.0.113.10/{slug}/" (caminhos na VPS) ou "https://{slug}.seudominio.com/".
-// Vazio: usa o Website do repo ou, sem ele, o endereço do GitHub Pages.
-const modeloUrl = process.env.HUB_URL_PADRAO?.trim() ?? "";
+// Cada projeto mora no próprio subdomínio de marciowendell.com.br.
+const modeloUrl = process.env.HUB_URL_PADRAO?.trim() || "https://{slug}.marciowendell.com.br/";
 const destino = new URL("../data/paginas.json", import.meta.url);
 const exemplo = new URL("../data/paginas.exemplo.json", import.meta.url);
 const publico = new URL("../public/paginas.json", import.meta.url);
@@ -21,8 +20,7 @@ function slugDe(repo, dados) {
 function urlDe(repo, dados) {
   if (typeof dados.url === "string" && dados.url) return dados.url;
   const slug = slugDe(repo, dados);
-  if (modeloUrl) return modeloUrl.replaceAll("{slug}", slug);
-  return repo.homepage || `https://${owner}.github.io/${repo.name}/`;
+  return modeloUrl.replaceAll("{slug}", slug);
 }
 
 function publicar(texto) {

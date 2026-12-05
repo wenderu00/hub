@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-// No GitHub Pages a página mora em /<nome-do-repo>. O workflow de deploy define NEXT_PUBLIC_BASE_PATH;
-// localmente fica vazio e a página roda na raiz. Com domínio próprio em subdomínio, também fica vazio.
+// O hub fica na raiz de https://hub.marciowendell.com.br. NEXT_PUBLIC_BASE_PATH só serve se um dia
+// ele morar num subcaminho.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {

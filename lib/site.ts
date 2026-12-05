@@ -23,10 +23,10 @@ export const destaques: Destaque[] = [
   { slug: "mwds", papel: "design system" },
 ];
 
-// Endereços fixos do rodapé. Na VPS, defina no build para não apontar para o GitHub Pages.
+// Endereços fixos do rodapé. As variáveis do build passam por cima, se definidas.
 export const links = {
-  portfolio: process.env.NEXT_PUBLIC_URL_PORTFOLIO || "https://wenderu00.github.io/",
-  mwds: process.env.NEXT_PUBLIC_URL_MWDS || "https://wenderu00.github.io/mwds/",
+  portfolio: process.env.NEXT_PUBLIC_URL_PORTFOLIO || "https://marciowendell.com.br/",
+  mwds: process.env.NEXT_PUBLIC_URL_MWDS || "https://mwds.marciowendell.com.br/",
 };
 
 export const site = {
