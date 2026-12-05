@@ -51,6 +51,8 @@ jobs:
           NEXT_PUBLIC_URL_PORTFOLIO: ${{ vars.URL_PORTFOLIO }}
           NEXT_PUBLIC_URL_MWDS: ${{ vars.URL_MWDS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # .gz ao lado de cada arquivo de texto, servidos pelo gzip_static do nginx.
+      - run: find out -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.txt' -o -name '*.json' -o -name '*.svg' \) -size +1k -exec gzip -9 -k {} +
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
