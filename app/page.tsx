@@ -37,6 +37,7 @@ export default function Page() {
             links: [
               { href: links.portfolio, label: "Portfólio" },
               { href: links.mwds, label: "@mw/ui" },
+              { href: links.github, label: "GitHub" },
               { href: "https://github.com/wenderu00/mwds-pagina", label: "Template de página" },
             ],
           },

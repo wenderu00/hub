@@ -27,6 +27,7 @@ export const destaques: Destaque[] = [
 export const links = {
   portfolio: process.env.NEXT_PUBLIC_URL_PORTFOLIO || "https://marciowendell.com.br/",
   mwds: process.env.NEXT_PUBLIC_URL_MWDS || "https://mwds.marciowendell.com.br/",
+  github: "https://github.com/wenderu00",
 };
 
 export const site = {

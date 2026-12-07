@@ -64,7 +64,9 @@ jobs:
           push: true
           platforms: linux/amd64
           provenance: false
-          tags: ghcr.io/${{ github.repository_owner }}/hub:latest
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/hub:latest
+            ghcr.io/${{ github.repository_owner }}/hub:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.description=Hub de projetos de Márcio Wendell
@@ -84,9 +86,8 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             cd ~/vps
-            docker compose pull hub
-            docker compose up -d hub
-            docker image prune -f
+            # Uma atualização por vez na VPS: dois pulls ao mesmo tempo corrompem camadas no containerd.
+            flock -w 600 /tmp/vps-deploy.lock sh -c 'docker compose pull hub && docker compose up -d hub && docker image prune -f --filter until=1h' 
       - name: Sem secrets da VPS
         if: env.VPS_HOST == ''
         run: echo "Imagem publicada. Defina VPS_HOST, VPS_USER e VPS_SSH_KEY para atualizar a VPS sozinho."

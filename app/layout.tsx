@@ -12,8 +12,12 @@ const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], 
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
 
 export const metadata: Metadata = {
-  title: site.nome,
+  metadataBase: new URL("https://hub.marciowendell.com.br"),
+  title: "Projetos de Márcio Wendell",
   description: site.descricao,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", locale: "pt_BR", siteName: "Projetos de Márcio Wendell", title: "Projetos de Márcio Wendell", description: site.descricao },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
