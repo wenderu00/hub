@@ -34,21 +34,17 @@ export function DropdownMenuContent({ className, sideOffset = 6, align = "end", 
 export type DropdownMenuItemProps = ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   /** danger pinta o item de perigo, para ações destrutivas. */
   tone?: "neutral" | "danger";
-  /** @deprecated Use tone. Sai na 0.23. */
-  variant?: "default" | "danger";
   inset?: boolean;
 };
 
-export function DropdownMenuItem({ className, tone, variant, inset = false, ...props }: DropdownMenuItemProps) {
-  const resolvedTone = tone ?? (variant === "danger" ? "danger" : "neutral");
+export function DropdownMenuItem({ className, tone = "neutral", inset = false, ...props }: DropdownMenuItemProps) {
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      data-tone={resolvedTone}
-      data-variant={resolvedTone === "danger" ? "danger" : "default"}
+      data-tone={tone}
       className={cn(
         menuItemClasses,
-        resolvedTone === "danger" ? "text-danger-text data-[highlighted]:bg-danger-soft" : "text-ink",
+        tone === "danger" ? "text-danger-text data-[highlighted]:bg-danger-soft" : "text-ink",
         inset && "pl-8",
         className,
       )}

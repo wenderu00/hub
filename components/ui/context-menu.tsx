@@ -23,21 +23,17 @@ export function ContextMenuContent({ className, ...props }: ComponentProps<typeo
 export type ContextMenuItemProps = ComponentProps<typeof ContextMenuPrimitive.Item> & {
   /** danger pinta o item de perigo, para ações destrutivas. */
   tone?: "neutral" | "danger";
-  /** @deprecated Use tone. Sai na 0.23. */
-  variant?: "default" | "danger";
   inset?: boolean;
 };
 
-export function ContextMenuItem({ className, tone, variant, inset = false, ...props }: ContextMenuItemProps) {
-  const resolvedTone = tone ?? (variant === "danger" ? "danger" : "neutral");
+export function ContextMenuItem({ className, tone = "neutral", inset = false, ...props }: ContextMenuItemProps) {
   return (
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
-      data-tone={resolvedTone}
-      data-variant={resolvedTone === "danger" ? "danger" : "default"}
+      data-tone={tone}
       className={cn(
         menuItemClasses,
-        resolvedTone === "danger" ? "text-danger-text data-[highlighted]:bg-danger-soft" : "text-ink",
+        tone === "danger" ? "text-danger-text data-[highlighted]:bg-danger-soft" : "text-ink",
         inset && "pl-8",
         className,
       )}

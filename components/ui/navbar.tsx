@@ -17,13 +17,17 @@ export type NavbarProps = Omit<ComponentProps<"header">, "children"> & {
   label?: string;
   menuLabel?: string;
   sticky?: boolean;
-  /** Abaixo deste ponto de corte os links vão para o painel. lg dá espaço a cabeçalhos com muitas ações. */
-  collapseBelow?: "md" | "lg";
+  /**
+   * Abaixo deste ponto de corte os links vão para o painel. lg dá espaço a cabeçalhos com muitas
+   * ações; xl, a seis ou mais links com busca e seletor de tema, que não cabem juntos em 1024px.
+   */
+  collapseBelow?: "md" | "lg" | "xl";
 };
 
 const collapseClasses = {
   md: { nav: "hidden md:block", trigger: "md:hidden" },
   lg: { nav: "hidden lg:block", trigger: "lg:hidden" },
+  xl: { nav: "hidden xl:block", trigger: "xl:hidden" },
 };
 
 const linkClasses =

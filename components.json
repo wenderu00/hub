@@ -17,7 +17,7 @@
     "hooks": "@/hooks"
   },
   "registries": {
-    "@marcio": "https://github.com/wenderu00/mwds/releases/download/v0.22.1/{name}.json"
+    "@marcio": "https://github.com/wenderu00/mwds/releases/download/v0.23.0/{name}.json"
   },
   "iconLibrary": "lucide"
 }
