@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run build",
     "prebuild": "node scripts/coletar-paginas.mjs",
-    "predev": "node scripts/coletar-paginas.mjs"
+    "predev": "node scripts/coletar-paginas.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -27,6 +28,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/turbopack": "^4",
     "@types/d3-force": "^3.0.10",
     "@types/node": "^20",
