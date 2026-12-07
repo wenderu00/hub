@@ -78,4 +78,6 @@ npm run check
 
 Sem acesso à API, o script avisa e usa `data/paginas.exemplo.json`, então dá para mexer no visual offline. Para consultar a API localmente sem esbarrar no limite de requisições, exporte um `GITHUB_TOKEN`.
 
+Testes de ponta a ponta, depois do `npm run build`: `npx playwright install chromium` uma vez, depois `npm run e2e`. Cobrem o Microsoft Clarity (`components/ui/clarity.tsx`, do registry `@marcio`): nada carrega em localhost, e no projeto `producao` o domínio aponta para o servidor local, com o `clarity.ms` interceptado, sem mandar dados.
+
 Variáveis opcionais: `HUB_OWNER` (padrão `wenderu00`) e `HUB_TOPIC` (padrão `mwds-hub`).

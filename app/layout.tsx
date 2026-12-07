@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Clarity } from "@/components/ui/clarity";
 import { ThemeScript } from "@/components/ui/theme-toggle";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
           <Toaster />
         </TooltipProvider>
+        <Clarity id="zpkadre3zm" dominio="hub.marciowendell.com.br" />
       </body>
     </html>
   );

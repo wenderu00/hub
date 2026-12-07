@@ -43,3 +43,7 @@ next-env.d.ts
 # gerado no build
 /data/paginas.json
 /public/paginas.json
+
+# playwright
+/test-results/
+/playwright-report/
